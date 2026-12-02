@@ -1,25 +1,37 @@
-# টেলিগ্রাম ভেরিফিকেশন ও সাপোর্ট বট
+# TH Security & Admin Bot — v2
 
-## ফিচার
-- /start → নাম (➤𝒯𝐻™) ও চ্যানেল ভেরিফিকেশন → স্বাগতম মেসেজ
-- ইউজারের যেকোনো মেসেজ অ্যাডমিনের কাছে যায়; অ্যাডমিন Reply করলে ইউজারের কাছে যায়
-- /admin প্যানেল: চ্যানেল ম্যানেজ, Broadcast, নতুন অ্যাডমিন যোগ, পরিসংখ্যান
+## Included
+- Private-channel verification gate with Join + Verify buttons.
+- Welcome message with the user's Telegram profile photo (when available).
+- Main menu: Add Group, Add Channel, Bot Usage, 24/7 Support.
+- Add Group opens Telegram's group picker; the bot records groups where it is added.
+- Add Channel instructions; channels are used only for automatic join-request approval.
+- Private `/allmention` wizard: enter announcement → choose a registered group where you are admin → choose random emoji, Telegram name, or username.
+- Five tracked members per mention message; `/stopmention` stops your active mention.
+- Group `/bots` settings: link deletion, join approval, custom phrase deletion, phrase management.
+- Link deletion with no public notice; third link strike alerts group admins and configured owners privately.
+- Owner `/admin` panel: set verification channel/text/button label, welcome text, support URL, four main-menu button labels, user broadcast, group broadcast.
+- SQLite persistence.
 
-## সেটআপ
-1. @BotFather থেকে বট বানিয়ে টোকেন নিন। @userinfobot থেকে আপনার User ID নিন।
-2. `.env.example` কপি করে `.env` নাম দিন এবং টোকেন ও ID বসান।
-3. ইনস্টল: `pip install -r requirements.txt`
-4. চালান: `bash run.sh`  (Windows এ: সেট করে `python bot.py`)
-5. বটকে ভেরিফিকেশন চ্যানেলে অ্যাডমিন বানান (চ্যানেল পাবলিক হতে হবে)।
-6. বটে /admin দিয়ে চ্যানেল যোগ করুন।
+## Setup
+1. Create bot with @BotFather.
+2. Copy `.env.example` to `.env`, set `BOT_TOKEN` and `OWNER_IDS`.
+3. Install: `pip install -r requirements.txt`
+4. Run: `python bot.py`
 
-## Termux (ফোনে ফ্রি)
-```
-pkg update && pkg install python
-pip install -r requirements.txt
-bash run.sh
-```
+## Telegram setup
+- BotFather `/setprivacy` → Disable, then re-add bot if needed for group message tracking.
+- Group: promote bot with Delete Messages and Pin Messages rights if using moderation/announcements.
+- Channel: promote bot with Invite Users / Manage Join Requests right to approve join requests.
+- Verification channel: bot must be admin there to reliably check each user's membership.
+- Every admin must open the bot and press Start to receive private violation alerts.
 
-## নোট
-- তথ্য `data.json` ফাইলে জমা হয়। মাঝে মাঝে ব্যাকআপ রাখুন।
-- নতুন অ্যাডমিনকে আগে বটে /start দিতে হবে।
+## Important API limitations
+- Telegram Bot API does not let a bot enumerate every group/channel where a person is an admin. This bot lists groups it has already observed being added to; it verifies the selecting user is currently an admin before mention/settings actions. Channel adding requires the user to add/promote the bot in channel settings.
+- Telegram does not expose a complete list of all group members. Mention can only cover tracked members (members whose updates/messages the bot has seen). A complete mention of all 168 historical members cannot be guaranteed.
+- Bots cannot initiate private chats: a user must press Start before receiving private bot messages.
+- Telegram Bot API does not offer a general per-inline-button colour setting. Button labels can be customized; button appearance follows the user's Telegram theme.
+- Channel function is limited to approving join requests; it does not moderate channel posts.
+- Broadcast reaches only users who have started the bot and groups where the bot remains present; blocked users/chats may fail.
+- Hosting on GitHub alone does not execute the bot. Deploy the worker on Railway or another Python worker host. Ensure persistent storage for SQLite or use a persistent database.
+\n\n**Button colours:** Telegram Bot API does not expose a general API for changing reply/inline keyboard button colours. The panel supports changing button names; Telegram client theme controls appearance.\n
